@@ -7,9 +7,9 @@ import (
 	"github.com/5idu/pilot/pkg/constant"
 
 	"github.com/pkg/errors"
+	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/metric/global"
-	"go.opentelemetry.io/otel/metric/instrument"
+	"go.opentelemetry.io/otel/metric"
 )
 
 // HistogramVecOpts ...
@@ -20,13 +20,13 @@ type HistogramVecOpts struct {
 
 // Build ...
 func (opts HistogramVecOpts) Build() *histogramVec {
-	histogram, err := global.Meter(constant.AppName()).Int64Histogram(
+	histogram, err := otel.Meter(constant.AppName()).Int64Histogram(
 		opts.Name,
-		instrument.WithUnit("microseconds"),
-		instrument.WithDescription(opts.Desc),
+		metric.WithUnit("microseconds"),
+		metric.WithDescription(opts.Desc),
 	)
 	if err != nil {
-		panic(errors.WithMessage(err, "buid histogram"))
+		panic(errors.WithMessage(err, "build histogram"))
 	}
 
 	return &histogramVec{histogram: histogram}
@@ -41,10 +41,10 @@ func NewHistogramVec(name string, desc string) *histogramVec {
 }
 
 type histogramVec struct {
-	histogram instrument.Int64Histogram
+	histogram metric.Int64Histogram
 }
 
 // Observe ...
 func (v *histogramVec) Record(ctx context.Context, dur time.Duration, attrs ...attribute.KeyValue) {
-	v.histogram.Record(ctx, dur.Microseconds(), attrs...)
+	v.histogram.Record(ctx, dur.Microseconds(), metric.WithAttributes(attrs...))
 }

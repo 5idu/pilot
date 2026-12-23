@@ -6,9 +6,9 @@ import (
 	"github.com/5idu/pilot/pkg/constant"
 
 	"github.com/pkg/errors"
+	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/metric/global"
-	"go.opentelemetry.io/otel/metric/instrument"
+	"go.opentelemetry.io/otel/metric"
 )
 
 // Int64CounterVecOpts ...
@@ -19,12 +19,12 @@ type Int64CounterVecOpts struct {
 
 // Build ...
 func (opts Int64CounterVecOpts) Build() *int64CounterVec {
-	counter, err := global.Meter(constant.AppName()).Int64Counter(opts.Name,
-		instrument.WithUnit("1"),
-		instrument.WithDescription(opts.Desc),
+	counter, err := otel.Meter(constant.AppName()).Int64Counter(opts.Name,
+		metric.WithUnit("1"),
+		metric.WithDescription(opts.Desc),
 	)
 	if err != nil {
-		panic(errors.WithMessage(err, "buid int64 counter"))
+		panic(errors.WithMessage(err, "build int64 counter"))
 	}
 	return &int64CounterVec{counter: counter}
 }
@@ -38,10 +38,10 @@ func NewInt64CounterVecOpts(name string, desc string) *int64CounterVec {
 }
 
 type int64CounterVec struct {
-	counter instrument.Int64Counter
+	counter metric.Int64Counter
 }
 
 // Add ...
 func (v *int64CounterVec) Inc(ctx context.Context, attrs ...attribute.KeyValue) {
-	v.counter.Add(ctx, 1, attrs...)
+	v.counter.Add(ctx, 1, metric.WithAttributes(attrs...))
 }

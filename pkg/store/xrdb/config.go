@@ -57,6 +57,7 @@ const (
 	MysqlRDB     RdbType = "mysql"
 	SqlserverRDB RdbType = "sqlserver"
 	PostgresRDB  RdbType = "postgres"
+	SQLiteRDB    RdbType = "sqlite"
 )
 
 // DefaultConfig 返回默认配置
@@ -75,6 +76,11 @@ func DefaultConfig() *Config {
 func (config *Config) WithGormConfig(gormConfig gorm.Config) *Config {
 	config.gormConfig = gormConfig
 	return config
+}
+
+// Build 创建数据库客户端。
+func (config *Config) Build() (*Client, error) {
+	return newClient(config)
 }
 
 func (config *Config) MustBuild() *Client {

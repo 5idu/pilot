@@ -105,7 +105,8 @@ func (config *Config) build(addr, user, pass string) (*redis.Client, error) {
 	})
 
 	if err := client.Ping(context.Background()).Err(); err != nil {
-		panic(errors.WithMessage(err, "redis client ping failed"))
+		_ = client.Close()
+		return nil, errors.WithMessage(err, "redis client ping failed")
 	}
 
 	if config.EnableTrace {

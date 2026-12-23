@@ -1,4 +1,6 @@
-package xtrace
+// Package autoconf 在配置加载后按 pilot.trace.* 自动初始化链路追踪。
+// 需要自动追踪时由应用 blank import 本包，日志等基础组件不会连带引入 exporter。
+package autoconf
 
 import (
 	"log"

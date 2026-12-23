@@ -79,6 +79,9 @@ func (b *baseBalancer) ResolverError(err error) {
 	}
 }
 
+// ExitIdle ...
+func (b *baseBalancer) ExitIdle() {}
+
 // UpdateClientConnState ...
 func (b *baseBalancer) UpdateClientConnState(s balancer.ClientConnState) error {
 	// TODO: handle s.ResolverState.Err (log if not nil) once implemented.

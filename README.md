@@ -18,10 +18,10 @@ Pilot 是面向 Go 服务的公共工具集。写业务时常用的配置、日�
 | 调用 HTTP 接口 | `pkg/client/request` | 基于 req，统一地址、超时、重试 |
 | 调用 gRPC 接口 | `pkg/client/grpc` | 创建连接，支持通过 etcd 发现服务 |
 | 使用 Redis | `pkg/client/redis` | 连接与连接池；命令仍用 go-redis |
-| 使用关系型数据库 | `pkg/store/xrdb` | 基于 GORM，支持 MySQL / PostgreSQL / SQL Server |
+| 使用关系型数据库 | `pkg/store/xrdb` | 基于 GORM，支持 MySQL / PostgreSQL / SQL Server / SQLite |
 | 使用 MongoDB | `pkg/store/xmongo` | 连接与常用操作封装 |
 | 服务注册 | `pkg/registry` | 配合 `pkg/registry/etcdv3` 登记到 etcd |
-| 链路追踪 / 指标 | `pkg/xtrace`、`pkg/xmetric` | OpenTelemetry 相关接入 |
+| 链路追踪 / 指标 | `pkg/xtrace`、`pkg/xmetric` | OpenTelemetry 相关接入；自动初始化 exporter 需 blank import `pkg/xtrace/autoconf` |
 | SSE 推送 | `pkg/sse` | 见 [SSE 说明](pkg/sse/README.md) |
 | 工具 | `pkg/excel`、`pkg/util`、`pkg/bloom` | Excel、字符串、重试、并发、布隆过滤器等 |
 

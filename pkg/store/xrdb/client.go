@@ -3,6 +3,7 @@ package xrdb
 import (
 	"fmt"
 
+	"github.com/glebarez/sqlite"
 	"github.com/pkg/errors"
 	"github.com/uptrace/opentelemetry-go-extra/otelgorm"
 	"go.opentelemetry.io/otel/attribute"
@@ -31,11 +32,13 @@ func (c *Client) Close() {
 }
 
 func newClient(config *Config) (*Client, error) {
-	dsn := checkConfig(config)
+	dsn, err := checkConfig(config)
+	if err != nil {
+		return nil, err
+	}
 
 	var (
 		inner *gorm.DB
-		err   error
 	)
 	switch config.Type {
 	case MysqlRDB:
@@ -44,6 +47,8 @@ func newClient(config *Config) (*Client, error) {
 		inner, err = gorm.Open(sqlserver.Open(config.DSN), &config.gormConfig)
 	case PostgresRDB:
 		inner, err = gorm.Open(postgres.Open(config.DSN), &config.gormConfig)
+	case SQLiteRDB:
+		inner, err = gorm.Open(sqlite.Open(config.DSN), &config.gormConfig)
 	default:
 		err = errors.New("unknown rdb type")
 	}
@@ -87,17 +92,20 @@ func newClient(config *Config) (*Client, error) {
 	return &Client{inner, config}, err
 }
 
-func checkConfig(config *Config) *DSN {
+func checkConfig(config *Config) (*DSN, error) {
 	if config.DSN == "" {
-		panic(fmt.Sprintf("got empty %s dsn", config.Name))
+		return nil, fmt.Errorf("got empty %s dsn", config.Name)
 	}
 	if config.Type == "" {
-		panic(fmt.Sprintf("got empty %s rdb type", config.Name))
+		return nil, fmt.Errorf("got empty %s rdb type", config.Name)
+	}
+	if config.Type == SQLiteRDB {
+		return &DSN{}, nil
 	}
 
 	dsn, err := parseDSN(config.DSN, config.Type)
 	if err != nil {
-		panic(fmt.Sprintf("parse %s dsn error: %v", config.Name, err))
+		return nil, fmt.Errorf("parse %s dsn error: %w", config.Name, err)
 	}
-	return dsn
+	return dsn, nil
 }
